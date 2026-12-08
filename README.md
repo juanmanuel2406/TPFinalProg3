@@ -37,6 +37,16 @@ La aplicación usa la configuración seleccionada. Al iniciar, ajusta el modelo 
 
 La interfaz usa QMainWindow, widgets, layouts y QSS como en clase. Señales como clicked y currentIndexChanged actualizan la predicción y los selectores. El módulo musicalgenre.py se ocupa de los datos y el modelo. El módulo app.py se ocupa de la interfaz.
 
+## Diseño de la interfaz
+Todo el estilo está en `app.py`, en la constante `ESTILO` (QSS, el CSS de Qt), con una paleta definida arriba del archivo.
+
+- Tema oscuro con un solo color de acento (coral) para lo importante: el género predicho, los números y el botón principal. El resto del texto va en gris claro para que no compita.
+- Tarjetas (`QFrame#tarjeta`) que agrupan cada bloque. La pestaña de clasificación separa en dos columnas lo que el usuario cambia (canción y atributos) de lo que el modelo responde.
+- Cada atributo tiene una barra (`QProgressBar`) que muestra su nivel de un vistazo y se actualiza con la señal `valueChanged`.
+- El resultado se marca en verde si coincide con el dataset y en rojo si no. Se hace con una propiedad dinámica (`setProperty("estado", ...)`) que el QSS lee con `QLabel#veredicto[estado="acierto"]`.
+- La matriz de confusión es un mapa de calor: la diagonal (aciertos) en verde y los errores en coral, más intensos cuanto mayor es la cantidad. Al pasar el mouse sobre una celda, un tooltip muestra el género real, el predicho y la cantidad.
+- Mientras se entrena el modelo aparece una pantalla de carga (`QSplashScreen`), para que no parezca que el programa no responde.
+
 ## Resultado verificado
 KNN logró 26,08 % de exactitud media durante la validación cruzada. Al evaluar las 14.689 canciones reservadas acertó 3.996 géneros (27,20 %). Los resultados de la edición anterior correspondían a una clasificación de solo cinco géneros.
 En las mismas cinco particiones, el mejor árbol evaluado alcanzó 20,66 % y GaussianNB alcanzó 15,29 %. Por ese resultado se conservó KNN como único clasificador de la aplicación.
