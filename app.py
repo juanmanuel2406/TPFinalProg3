@@ -11,7 +11,6 @@ from PySide6.QtWidgets import (
 
 from musicalgenre import ATRIBUTOS, entrenar, predecir
 
-# Paleta de la interfaz. Se usa en el QSS y en la matriz de confusión.
 FONDO = "#12101c"
 SUPERFICIE = "#1c1929"
 BORDE = "#2e2a40"
@@ -21,7 +20,6 @@ ACENTO = "#ff6b4a"
 ACIERTO = "#3ccf91"
 ERROR = "#ff5d73"
 
-# Rango de cada atributo para dibujar su barra de nivel.
 RANGOS = {"tempo": (0, 250), "loudness": (-60, 5)}
 
 ESTILO = f"""
@@ -85,7 +83,6 @@ QToolTip {{ background: {SUPERFICIE}; color: {TEXTO}; border: 1px solid {BORDE};
 
 
 def etiqueta(texto, nombre=None, ajustar=False):
-    """Crea un QLabel con un objectName para que el QSS le aplique su estilo."""
     label = QLabel(texto)
     if nombre:
         label.setObjectName(nombre)
@@ -94,7 +91,6 @@ def etiqueta(texto, nombre=None, ajustar=False):
 
 
 def tarjeta():
-    """Recuadro redondeado que agrupa contenido (se estiliza con QFrame#tarjeta)."""
     marco = QFrame()
     marco.setObjectName("tarjeta")
     layout = QVBoxLayout(marco)
@@ -107,7 +103,7 @@ class Ventana(QMainWindow):
     def __init__(self, resultado):
         super().__init__()
         self.r = resultado
-        self.fila = None  # canción cargada, para predecir con sus valores exactos
+        self.fila = None
         self.editado = False
         self.setWindowTitle("Géneros musicales · Programación III")
         self.resize(1100, 760)
@@ -136,7 +132,6 @@ class Ventana(QMainWindow):
         principal.addWidget(tabs, 1)
         self.setCentralWidget(central)
 
-    # ------------------------------------------------------------ predicción
     def pagina_prediccion(self):
         pagina = QWidget()
         pagina.setObjectName("pagina")
@@ -144,7 +139,6 @@ class Ventana(QMainWindow):
         columnas.setContentsMargins(0, 14, 0, 0)
         columnas.setSpacing(16)
 
-        # Columna izquierda: elegir canción y editar sus atributos.
         caja, layout = tarjeta()
         layout.addWidget(etiqueta("ELEGÍ UNA CANCIÓN DE PRUEBA", "seccion"))
         filtros = QHBoxLayout()
@@ -202,7 +196,6 @@ class Ventana(QMainWindow):
         layout.addStretch()
         columnas.addWidget(caja, 3)
 
-        # Columna derecha: resultado de la predicción.
         caja, layout = tarjeta()
         layout.addWidget(etiqueta("GÉNERO PREDICHO", "seccion"))
         self.salida = etiqueta("", "prediccion", ajustar=True)
@@ -265,7 +258,6 @@ class Ventana(QMainWindow):
 
     def mostrar_veredicto(self, estado, texto):
         self.veredicto.setText(texto)
-        # Propiedad dinámica: el QSS elige el color según el estado.
         self.veredicto.setProperty("estado", estado)
         self.veredicto.style().unpolish(self.veredicto)
         self.veredicto.style().polish(self.veredicto)
@@ -274,7 +266,6 @@ class Ventana(QMainWindow):
         if self.editado or self.fila is None:
             valores = {clave: campo.value() for clave, campo in self.campos.items()}
         else:
-            # Sin edición se usan los valores exactos del dataset (el spinbox redondea).
             valores = {clave: float(self.fila[clave]) for clave in self.campos}
         genero = predecir(self.r.modelo, valores)
         self.salida.setText(genero)
@@ -285,7 +276,6 @@ class Ventana(QMainWindow):
         else:
             self.mostrar_veredicto("error", "✕  No coincide con el dataset")
 
-    # ------------------------------------------------------------ evaluación
     def pagina_evaluacion(self):
         pagina = QWidget()
         pagina.setObjectName("pagina")
@@ -341,7 +331,6 @@ class Ventana(QMainWindow):
                 item = QTableWidgetItem(str(valor))
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                 item.setToolTip(f"Real: {clases[i]}\nPredicho: {clases[j]}\nCanciones: {valor}")
-                # Mapa de calor: la intensidad del color depende de la cantidad.
                 if i == j:
                     color = QColor(ACIERTO)
                     color.setAlphaF(0.25 + 0.75 * valor / maximo_acierto)
@@ -356,7 +345,6 @@ class Ventana(QMainWindow):
 
 
 def pantalla_de_carga(app):
-    """Muestra un aviso mientras se entrena el modelo, que tarda unos segundos."""
     imagen = QPixmap(460, 150)
     imagen.fill(QColor(SUPERFICIE))
     splash = QSplashScreen(imagen)

@@ -39,7 +39,6 @@ def preparar_datos():
     datos = pd.read_csv(Path(__file__).with_name("dataset.csv"),
                         usecols=columnas + ["artists", "track_name", "track_genre", "track_id"])
     datos = datos.dropna(subset=columnas + ["track_id", "track_genre"])
-    # Una sola etiqueta objetivo por canción. Cada ID participa una única vez.
     etiquetas_por_id = datos.groupby("track_id").track_genre.transform("nunique")
     datos = datos[etiquetas_por_id == 1].drop_duplicates("track_id")
     return train_test_split(datos, test_size=0.2, random_state=214159, stratify=datos.track_genre)
