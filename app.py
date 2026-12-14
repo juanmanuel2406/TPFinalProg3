@@ -5,8 +5,7 @@ from PySide6.QtGui import QColor, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QMainWindow, QMessageBox, QProgressBar, QPushButton, QSplashScreen,
-    QTabWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QHeaderView,
-    QAbstractItemView,
+    QTabWidget, QVBoxLayout, QWidget,
 )
 
 from musicalgenre import ATRIBUTOS, entrenar, predecir
@@ -68,13 +67,6 @@ QProgressBar {{ background: #25213a; border: none; border-radius: 4px; max-heigh
 QProgressBar::chunk {{ border-radius: 4px; background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
                        stop:0 #8b5cf6, stop:1 {ACENTO}); }}
 
-QTableWidget {{ background: {SUPERFICIE}; gridline-color: {BORDE}; border: 1px solid {BORDE};
-               border-radius: 10px; font-size: 12px; }}
-QTableWidget::item:selected {{ background: {ACENTO}; color: {FONDO}; }}
-QHeaderView::section {{ background: #25213a; color: {TEXTO_SUAVE}; border: none;
-                       border-right: 1px solid {BORDE}; border-bottom: 1px solid {BORDE};
-                       padding: 4px 6px; font-size: 12px; }}
-QTableCornerButton::section {{ background: #25213a; border: none; }}
 QScrollBar:vertical, QScrollBar:horizontal {{ background: {FONDO}; border: none; width: 10px; height: 10px; }}
 QScrollBar::handle {{ background: #3a3552; border-radius: 5px; min-height: 30px; min-width: 30px; }}
 QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
@@ -308,39 +300,7 @@ class Ventana(QMainWindow):
         fila.addStretch()
         layout.addLayout(fila)
 
-        caja, v = tarjeta()
-        v.addWidget(etiqueta("MATRIZ DE CONFUSIÓN", "seccion"))
-        v.addWidget(etiqueta("Filas: género real. Columnas: género predicho. La diagonal (aciertos) "
-                             "va en verde; el resto se colorea más intenso cuantos más errores hay. "
-                             "Celdas vacías: cero.", "ayuda", ajustar=True))
-        clases = list(self.r.modelo.classes_)
-        tabla = QTableWidget(len(clases), len(clases))
-        tabla.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        tabla.setHorizontalHeaderLabels(clases)
-        tabla.setVerticalHeaderLabels(clases)
-        tabla.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
-        tabla.horizontalHeader().setDefaultSectionSize(86)
-        tabla.verticalHeader().setDefaultSectionSize(26)
-        maximo_error = max((valor for i, f in enumerate(self.r.matriz)
-                            for j, valor in enumerate(f) if i != j), default=1) or 1
-        maximo_acierto = max(self.r.matriz[i][i] for i in range(len(clases))) or 1
-        for i, fila in enumerate(self.r.matriz):
-            for j, valor in enumerate(fila):
-                if valor == 0:
-                    continue
-                item = QTableWidgetItem(str(valor))
-                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                item.setToolTip(f"Real: {clases[i]}\nPredicho: {clases[j]}\nCanciones: {valor}")
-                if i == j:
-                    color = QColor(ACIERTO)
-                    color.setAlphaF(0.25 + 0.75 * valor / maximo_acierto)
-                else:
-                    color = QColor(ACENTO)
-                    color.setAlphaF(0.12 + 0.88 * valor / maximo_error)
-                item.setBackground(color)
-                tabla.setItem(i, j, item)
-        v.addWidget(tabla)
-        layout.addWidget(caja, 1)
+        layout.addStretch()
         return pagina
 
 
